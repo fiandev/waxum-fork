@@ -337,7 +337,9 @@ pub(crate) async fn prepare_sticker_message(
         file_length: Some(webp_data.len() as u64),
         mimetype: Some("image/webp".to_string()),
         is_animated: is_animated.then_some(true),
-        audio: audio_msg.map(Into::into),
+        audio: audio_msg.map(|m| {
+            waproto::whatsapp::message::sticker_message::Audio::AudioMessage(Box::new(m))
+        }),
         ..Default::default()
     }))
 }
