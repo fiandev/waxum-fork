@@ -54,6 +54,14 @@ pub enum OutboundCommand {
         to: String,
         sticker: MediaData,
         reply_to: Option<String>,
+        #[serde(default, alias = "pack_name", alias = "packname")]
+        pack: Option<String>,
+        #[serde(default, alias = "publisher")]
+        author: Option<String>,
+        #[serde(default, alias = "id")]
+        pack_id: Option<String>,
+        #[serde(default, alias = "categories")]
+        emojis: Option<Vec<String>>,
         request_id: Option<String>,
     },
     Location {

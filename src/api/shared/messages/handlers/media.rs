@@ -641,6 +641,13 @@ pub async fn execute_sticker(
     crate::api::shared::new_chats::handlers::admit(state, session_id, &to_jid, &request.to).await?;
 
     let (data, _mimetype) = get_media_data(&request.sticker).await?;
+    let data = super::apply_sticker_watermark(
+        data,
+        request.pack.as_deref(),
+        request.author.as_deref(),
+        request.pack_id.as_deref(),
+        request.emojis.as_deref(),
+    )?;
 
     let upload = client
         .upload(

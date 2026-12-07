@@ -325,12 +325,29 @@ async fn dispatch_command(
                 .map_err(|e| anyhow::anyhow!("{}", e))
         }
 
-        OutboundCommand::Sticker { to, sticker, .. } => {
+        OutboundCommand::Sticker {
+            to,
+            sticker,
+            pack,
+            author,
+            pack_id,
+            emojis,
+            ..
+        } => {
             let to_jid = parse_jid(&to)?;
             crate::api::shared::new_chats::handlers::admit(state, session_id, &to_jid, &to)
                 .await
                 .map_err(|e| anyhow::anyhow!("{}", e))?;
-            let (data, mimetype) = get_media_data(&sticker).await?;
+            let (data, _mimetype) = get_media_data(&sticker).await?;
+            let data = crate::api::shared::messages::handlers::apply_sticker_watermark(
+                data,
+                pack.as_deref(),
+                author.as_deref(),
+                pack_id.as_deref(),
+                emojis.as_deref(),
+            )
+            .map_err(|e| anyhow::anyhow!("{}", e))?;
+            let mimetype = "image/webp".to_string();
             let upload = client
                 .upload(
                     data.clone(),
