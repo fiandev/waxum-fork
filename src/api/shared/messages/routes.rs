@@ -17,7 +17,7 @@ pub fn session_routes() -> Router<AppState> {
         )
         .route(
             "/{session_id}/messages/sticker",
-            psst(handlers::send_sticker),
+            post(handlers::send_sticker),
         )
         .route(
             "/{session_id}/messages/location",
