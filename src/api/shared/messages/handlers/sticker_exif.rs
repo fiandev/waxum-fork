@@ -7,6 +7,8 @@ use crate::error::ApiError;
 const VP8X_FLAG_EXIF: u8 = 0x08;
 const VP8X_FLAG_ALPHA: u8 = 0x10;
 
+type RiffChunk = ([u8; 4], Vec<u8>);
+
 #[derive(Serialize)]
 struct StickerExifPayload<'a> {
     #[serde(rename = "sticker-pack-id")]
@@ -121,7 +123,7 @@ fn inject_webp_exif(webp: &[u8], exif: &[u8]) -> Result<Vec<u8>, ApiError> {
     Ok(serialize_riff_webp(&chunks))
 }
 
-fn parse_riff_chunks(webp: &[u8]) -> Result<Vec<([u8; 4], Vec<u8>)>, ApiError> {
+fn parse_riff_chunks(webp: &[u8]) -> Result<Vec<RiffChunk>, ApiError> {
     let mut chunks = Vec::new();
     let mut pos = 12;
     while pos + 8 <= webp.len() {
@@ -143,10 +145,7 @@ fn parse_riff_chunks(webp: &[u8]) -> Result<Vec<([u8; 4], Vec<u8>)>, ApiError> {
     Ok(chunks)
 }
 
-fn infer_canvas_info(
-    webp: &[u8],
-    chunks: &[([u8; 4], Vec<u8>)],
-) -> Result<(u32, u32, bool), ApiError> {
+fn infer_canvas_info(webp: &[u8], chunks: &[RiffChunk]) -> Result<(u32, u32, bool), ApiError> {
     let has_alph_chunk = chunks.iter().any(|(fourcc, _)| fourcc == b"ALPH");
 
     for (fourcc, payload) in chunks {
@@ -183,7 +182,7 @@ fn build_vp8x_chunk(width: u32, height: u32, has_alpha: bool) -> Vec<u8> {
     vec![flags, 0x00, 0x00, 0x00, w[0], w[1], w[2], h[0], h[1], h[2]]
 }
 
-fn serialize_riff_webp(chunks: &[([u8; 4], Vec<u8>)]) -> Vec<u8> {
+fn serialize_riff_webp(chunks: &[RiffChunk]) -> Vec<u8> {
     let mut out = Vec::with_capacity(
         12 + chunks
             .iter()

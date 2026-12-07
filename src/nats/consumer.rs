@@ -340,7 +340,7 @@ async fn dispatch_command(
                 .await
                 .map_err(|e| anyhow::anyhow!("{}", e))?;
             let sticker_msg = crate::api::shared::messages::handlers::prepare_sticker_message(
-                &client,
+                client,
                 &sticker,
                 audio.as_ref(),
                 pack.as_deref(),
