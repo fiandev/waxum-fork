@@ -53,6 +53,8 @@ pub enum OutboundCommand {
     Sticker {
         to: String,
         sticker: MediaData,
+        #[serde(default)]
+        audio: Option<MediaData>,
         reply_to: Option<String>,
         #[serde(default, alias = "pack_name", alias = "packname")]
         pack: Option<String>,

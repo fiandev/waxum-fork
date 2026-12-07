@@ -328,6 +328,7 @@ async fn dispatch_command(
         OutboundCommand::Sticker {
             to,
             sticker,
+            audio,
             pack,
             author,
             pack_id,
@@ -338,37 +339,19 @@ async fn dispatch_command(
             crate::api::shared::new_chats::handlers::admit(state, session_id, &to_jid, &to)
                 .await
                 .map_err(|e| anyhow::anyhow!("{}", e))?;
-            let (data, _mimetype) = get_media_data(&sticker).await?;
-            let data = crate::api::shared::messages::handlers::apply_sticker_watermark(
-                data,
+            let sticker_msg = crate::api::shared::messages::handlers::prepare_sticker_message(
+                &client,
+                &sticker,
+                audio.as_ref(),
                 pack.as_deref(),
                 author.as_deref(),
                 pack_id.as_deref(),
                 emojis.as_deref(),
             )
+            .await
             .map_err(|e| anyhow::anyhow!("{}", e))?;
-            let mimetype = "image/webp".to_string();
-            let upload = client
-                .upload(
-                    data.clone(),
-                    wacore::download::MediaType::Sticker,
-                    Default::default(),
-                )
-                .await
-                .map_err(|e| anyhow::anyhow!("{}", e))?;
             let message = nx!(waproto::whatsapp::Message {
-                sticker_message: MessageField::some(nx!(
-                    waproto::whatsapp::message::StickerMessage {
-                        url: Some(upload.url),
-                        direct_path: Some(upload.direct_path),
-                        media_key: Some(upload.media_key.to_vec()),
-                        file_sha256: Some(upload.file_sha256.to_vec()),
-                        file_enc_sha256: Some(upload.file_enc_sha256.to_vec()),
-                        file_length: Some(data.len() as u64),
-                        mimetype: Some(mimetype),
-                        ..Default::default()
-                    }
-                )),
+                sticker_message: MessageField::some(sticker_msg),
                 ..Default::default()
             });
             client

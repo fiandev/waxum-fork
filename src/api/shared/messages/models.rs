@@ -182,6 +182,12 @@ pub struct SendStickerRequest {
 
     pub sticker: MediaData,
 
+    /// Optional audio track attached to the sticker (protobuf field 26).
+    /// When `sticker` is a video with audio and this is omitted, audio is
+    /// extracted automatically.
+    #[serde(default)]
+    pub audio: Option<MediaData>,
+
     pub reply_to: Option<String>,
 
     /// Sticker pack name displayed in WhatsApp's sticker info sheet (`sticker-pack-name`).

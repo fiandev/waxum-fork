@@ -640,44 +640,28 @@ pub async fn execute_sticker(
     let to_jid = resolve_recipient_jid(client.clone(), parse_jid(&request.to)?).await;
     crate::api::shared::new_chats::handlers::admit(state, session_id, &to_jid, &request.to).await?;
 
-    let (data, _mimetype) = get_media_data(&request.sticker).await?;
-    let data = super::apply_sticker_watermark(
-        data,
+    let mut sticker_msg = super::prepare_sticker_message(
+        &client,
+        &request.sticker,
+        request.audio.as_ref(),
         request.pack.as_deref(),
         request.author.as_deref(),
         request.pack_id.as_deref(),
         request.emojis.as_deref(),
-    )?;
-
-    let upload = client
-        .upload(
-            data.clone(),
-            wacore::download::MediaType::Sticker,
-            Default::default(),
-        )
-        .await
-        .map_err(|e| ApiError::MediaUploadFailed(e.to_string()))?;
+    )
+    .await?;
+    sticker_msg.context_info = reply_context(
+        state,
+        session_id,
+        &client,
+        &to_jid,
+        request.reply_to.clone(),
+    )
+    .await
+    .into();
 
     let message = nx!(waproto::whatsapp::Message {
-        sticker_message: MessageField::some(nx!(waproto::whatsapp::message::StickerMessage {
-            url: Some(upload.url),
-            direct_path: Some(upload.direct_path),
-            media_key: Some(upload.media_key.to_vec()),
-            file_sha256: Some(upload.file_sha256.to_vec()),
-            file_enc_sha256: Some(upload.file_enc_sha256.to_vec()),
-            file_length: Some(data.len() as u64),
-            mimetype: Some("image/webp".to_string()),
-            context_info: reply_context(
-                state,
-                session_id,
-                &client,
-                &to_jid,
-                request.reply_to.clone(),
-            )
-            .await
-            .into(),
-            ..Default::default()
-        })),
+        sticker_message: MessageField::some(sticker_msg),
         ..Default::default()
     });
 

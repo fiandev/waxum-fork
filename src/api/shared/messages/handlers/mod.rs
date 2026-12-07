@@ -11,6 +11,7 @@ mod media;
 mod newsletter;
 mod payments;
 mod sticker_exif;
+mod sticker_media;
 mod text;
 
 pub use calls::*;
@@ -20,5 +21,5 @@ pub use interactive::*;
 pub use media::*;
 pub use newsletter::*;
 pub use payments::*;
-pub(crate) use sticker_exif::*;
+pub(crate) use sticker_media::*;
 pub use text::*;
