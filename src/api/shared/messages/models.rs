@@ -184,6 +184,26 @@ pub struct SendStickerRequest {
 
     pub reply_to: Option<String>,
 
+    /// Sticker pack name displayed in WhatsApp's sticker info sheet (`sticker-pack-name`).
+    #[serde(default, alias = "pack_name", alias = "packname")]
+    #[schema(example = "My Sticker Pack")]
+    pub pack: Option<String>,
+
+    /// Sticker pack author/publisher displayed below the pack name (`sticker-pack-publisher`).
+    #[serde(default, alias = "publisher")]
+    #[schema(example = "waxum")]
+    pub author: Option<String>,
+
+    /// Optional sticker pack identifier (`sticker-pack-id`). Generated automatically when omitted.
+    #[serde(default, alias = "id")]
+    #[schema(example = "com.waxum.stickers")]
+    pub pack_id: Option<String>,
+
+    /// Optional emojis associated with the sticker (`emojis`).
+    #[serde(default, alias = "categories")]
+    #[schema(example = json!(["\u{1F525}"]))]
+    pub emojis: Option<Vec<String>>,
+
     /// Optional ISO-8601 UTC time to defer delivery until. When set in
     /// the future the message is parked in the scheduler and the API
     /// returns `status: "pending"` with a `schedule_id` instead of
